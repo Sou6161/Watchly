@@ -4,7 +4,6 @@ import { errorHandler } from './lib/errors.js';
 import { authRouter } from './routes/auth.js';
 import { meRouter } from './routes/me.js';
 import { titlesRouter } from './routes/titles.js';
-import { internalRouter } from './routes/internal.js';
 import { sessionsRouter } from './routes/sessions.js';
 import { apiLimiter, authLimiter, signupLimiter } from './middleware/rateLimit.js';
 
@@ -30,7 +29,6 @@ export function createApp({ rateLimit = true }: { rateLimit?: boolean } = {}) {
   app.use('/api/me', ...general, meRouter);
   app.use('/api/titles', ...general, titlesRouter);
   app.use('/api/sessions', ...general, sessionsRouter);
-  app.use('/internal', internalRouter);
 
   app.use(errorHandler);
 

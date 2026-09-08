@@ -109,13 +109,6 @@ npm run tmdb:providers -w @watchly/api
 > Hotstar and JioCinema merged into **JioHotstar** in 2025. TMDB dropped the old
 > ids, so the two are one service (`hotstar`) here.
 
-A nightly warm-up ([.github/workflows/sync-catalog.yml](.github/workflows/sync-catalog.yml))
-POSTs to `/internal/sync-catalog` to keep popular titles fresh — GitHub Actions
-rather than an in-process timer, because Render's free tier sleeps after ~15 min
-idle and a timer would never fire at 3am on a sleeping instance. The POST both
-wakes the instance and runs the job; it needs `API_URL` and `CRON_SECRET` as
-Actions secrets, `CRON_SECRET` matching the API's env.
-
 ### The deck, and adaptive taste
 
 A session's fifteen titles are drawn with a **popularity-weighted shuffle**

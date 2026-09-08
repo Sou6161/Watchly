@@ -19,7 +19,6 @@ const schema = z.object({
   // Used from Feature 2 onward; optional so Feature 1 boots without it.
   TMDB_API_KEY: z.string().optional(),
 
-  CRON_SECRET: z.string().min(16).optional(),
 });
 
 const parsed = schema.safeParse(process.env);
