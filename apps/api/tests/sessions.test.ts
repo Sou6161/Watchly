@@ -3,7 +3,6 @@ import request from 'supertest';
 import { app, auth, seedTitles, signUp } from './helpers.js';
 import { prisma } from '../src/lib/prisma.js';
 
-/** Backdate a session's completion so the watch-check's "let the night happen" floor passes. */
 const ageCompletion = (sessionId: string, hoursAgo = 12) =>
   prisma.session.update({
     where: { id: sessionId },
@@ -64,7 +63,6 @@ describe('sessions', () => {
     for (const t of titles) expect(t).not.toHaveProperty('overview');
   });
 
-  /** A match is a title BOTH people said YES to. Nothing else counts. */
   it('matches only on mutual YES', async () => {
     const a = await signUp('a@example.com', 'A');
     await seedTitles(20);
@@ -88,7 +86,6 @@ describe('sessions', () => {
       .set(auth(a.accessToken))
       .expect(200);
 
-    // 1 and 2 only. 0 was A-only, 3 was B-only.
     expect(res.body.matches.map((m: { id: string }) => m.id)).toEqual([t[1]!.id, t[2]!.id]);
   });
 
@@ -114,16 +111,12 @@ describe('sessions', () => {
     const { session, titles } = await createSession(a.accessToken);
     const [t0, t1, t2, t3] = titles;
 
-    // t0: a real match — must NOT appear as a near-miss.
     await vote(a.accessToken, session.id, t0!.id, 'PERSON_A', 'YES').expect(201);
     await vote(a.accessToken, session.id, t0!.id, 'PERSON_B', 'YES').expect(201);
-    // t1: A liked, B said NO (a far near-miss).
     await vote(a.accessToken, session.id, t1!.id, 'PERSON_A', 'YES').expect(201);
     await vote(a.accessToken, session.id, t1!.id, 'PERSON_B', 'NO').expect(201);
-    // t2: A liked, B was tempted (the closest kind).
     await vote(a.accessToken, session.id, t2!.id, 'PERSON_A', 'YES').expect(201);
     await vote(a.accessToken, session.id, t2!.id, 'PERSON_B', 'MAYBE').expect(201);
-    // t3: A liked, B already SEEN it — dropped, you can't watch it "together".
     await vote(a.accessToken, session.id, t3!.id, 'PERSON_A', 'YES').expect(201);
     await vote(a.accessToken, session.id, t3!.id, 'PERSON_B', 'SEEN').expect(201);
 
@@ -133,7 +126,7 @@ describe('sessions', () => {
       .expect(200);
 
     const nm = res.body.nearMisses as { title: { id: string }; otherDecision: string | null }[];
-    expect(nm.map((n) => n.title.id)).toEqual([t2!.id, t1!.id]); // MAYBE before NO, SEEN excluded
+    expect(nm.map((n) => n.title.id)).toEqual([t2!.id, t1!.id]);
     expect(res.body.matches.map((m: { id: string }) => m.id)).toEqual([t0!.id]);
   });
 
@@ -145,20 +138,17 @@ describe('sessions', () => {
 
     await vote(a.accessToken, session.id, match.id, 'PERSON_A', 'YES').expect(201);
     await vote(a.accessToken, session.id, match.id, 'PERSON_B', 'YES').expect(201);
-    // Finish the deck so the session completes.
     for (let i = 1; i < titles.length; i++) {
       await vote(a.accessToken, session.id, titles[i]!.id, 'PERSON_A', 'NO').expect(201);
       await vote(a.accessToken, session.id, titles[i]!.id, 'PERSON_B', 'NO').expect(201);
     }
 
-    // Fresh off the match, the prompt is withheld — you haven't had the night yet.
     const tooSoon = await request(app)
       .get('/api/sessions/watch-check')
       .set(auth(a.accessToken))
       .expect(200);
     expect(tooSoon.body.check).toBeNull();
 
-    // Come the morning after, it's there.
     await ageCompletion(session.id);
     const check = await request(app)
       .get('/api/sessions/watch-check')
@@ -167,7 +157,6 @@ describe('sessions', () => {
     expect(check.body.check.session.id).toBe(session.id);
     expect(check.body.check.matches.map((m: { id: string }) => m.id)).toEqual([match.id]);
 
-    // Answer it — then the prompt is gone.
     await request(app)
       .post(`/api/sessions/${session.id}/watched`)
       .set(auth(a.accessToken))
@@ -186,7 +175,6 @@ describe('sessions', () => {
     await seedTitles(20);
     const { session, titles } = await createSession(a.accessToken);
 
-    // titles[0] got no YESes, so it can't have been "watched together".
     await request(app)
       .post(`/api/sessions/${session.id}/watched`)
       .set(auth(a.accessToken))
@@ -211,7 +199,6 @@ describe('sessions', () => {
     await seedTitles(20);
     const { session } = await createSession(a.accessToken);
 
-    // Otherwise a client could stuff the results with anything in the catalogue.
     await vote(a.accessToken, session.id, 'not-in-this-queue', 'PERSON_A', 'YES').expect(400);
   });
 
@@ -221,7 +208,6 @@ describe('sessions', () => {
     await seedTitles(20);
     const { session } = await createSession(a.accessToken);
 
-    // 403 would confirm the session exists. 404 tells them nothing.
     await request(app)
       .get(`/api/sessions/${session.id}`)
       .set(auth(mallory.accessToken))
@@ -250,7 +236,6 @@ describe('sessions', () => {
 
     expect(res.body.session.status).toBe('COMPLETED');
 
-    // And a closed session takes no more votes.
     await vote(a.accessToken, session.id, titles[0]!.id, 'PERSON_A', 'YES').expect(409);
   });
 });
@@ -264,15 +249,13 @@ describe('taste profile', () => {
 
   it('reflects yeses, agreement, and loved genres after a night', async () => {
     const a = await signUp('a@example.com', 'A');
-    await seedTitles(20); // all genre ['Comedy']
+    await seedTitles(20);
     const { session, titles } = await createSession(a.accessToken);
 
-    // A says yes to the first two, B agrees only on the first.
     await vote(a.accessToken, session.id, titles[0]!.id, 'PERSON_A', 'YES').expect(201);
     await vote(a.accessToken, session.id, titles[1]!.id, 'PERSON_A', 'YES').expect(201);
     await vote(a.accessToken, session.id, titles[0]!.id, 'PERSON_B', 'YES').expect(201);
     await vote(a.accessToken, session.id, titles[1]!.id, 'PERSON_B', 'NO').expect(201);
-    // Finish the deck so the session is COMPLETED (taste only counts closed nights).
     for (let i = 2; i < titles.length; i++) {
       await vote(a.accessToken, session.id, titles[i]!.id, 'PERSON_A', 'NO').expect(201);
       await vote(a.accessToken, session.id, titles[i]!.id, 'PERSON_B', 'NO').expect(201);
@@ -280,8 +263,7 @@ describe('taste profile', () => {
 
     const res = await request(app).get('/api/me/taste').set(auth(a.accessToken)).expect(200);
     expect(res.body.nights).toBe(1);
-    expect(res.body.yes).toBe(2); // A's two yeses
-    // Either-yes titles: {t0, t1}; both-yes: {t0} → 1/2.
+    expect(res.body.yes).toBe(2);
     expect(res.body.agreement).toBeCloseTo(0.5);
     expect(res.body.loves[0]).toEqual({ genre: 'Comedy', count: 2 });
   });
@@ -302,7 +284,6 @@ describe('watchlist', () => {
     await vote(a.accessToken, session.id, titles[0]!.id, 'PERSON_A', 'MAYBE').expect(201);
     await vote(a.accessToken, session.id, titles[1]!.id, 'PERSON_A', 'MAYBE').expect(201);
     await vote(a.accessToken, session.id, titles[2]!.id, 'PERSON_A', 'YES').expect(201);
-    // A guest's MAYBE (person B) must NOT show up in person A's own list.
     await vote(a.accessToken, session.id, titles[3]!.id, 'PERSON_B', 'MAYBE').expect(201);
 
     const res = await request(app)
@@ -313,13 +294,12 @@ describe('watchlist', () => {
     const ids = res.body.titles.map((t: { id: string }) => t.id);
     expect(ids).toContain(titles[0]!.id);
     expect(ids).toContain(titles[1]!.id);
-    expect(ids).not.toContain(titles[2]!.id); // that was a YES
-    expect(ids).not.toContain(titles[3]!.id); // that was the guest's maybe
+    expect(ids).not.toContain(titles[2]!.id);
+    expect(ids).not.toContain(titles[3]!.id);
   });
 });
 
 describe('history list', () => {
-  // Completes a session of the given kind so it lands in history.
   async function completeSession(token: string, titleType: 'MOVIE' | 'TV') {
     const created = await request(app)
       .post('/api/sessions')
@@ -337,14 +317,12 @@ describe('history list', () => {
 
   it('paginates with hasMore and filters by title type', async () => {
     const a = await signUp('a@example.com', 'A');
-    await seedTitles(40); // movies — enough for two nights after the 30-day exclusion
-    await seedTitles(20, { type: 'TV' }); // series for the TV night
-    // 2 movie nights, 1 series night.
+    await seedTitles(40);
+    await seedTitles(20, { type: 'TV' });
     await completeSession(a.accessToken, 'MOVIE');
     await completeSession(a.accessToken, 'MOVIE');
     await completeSession(a.accessToken, 'TV');
 
-    // Page of 2 with a third session present → hasMore true.
     const page1 = await request(app)
       .get('/api/sessions?limit=2&offset=0')
       .set(auth(a.accessToken))
@@ -359,7 +337,6 @@ describe('history list', () => {
     expect(page2.body.sessions).toHaveLength(1);
     expect(page2.body.hasMore).toBe(false);
 
-    // Filter to series only.
     const tv = await request(app)
       .get('/api/sessions?titleType=TV')
       .set(auth(a.accessToken))
@@ -380,7 +357,6 @@ describe('async sessions', () => {
       .send({ mode: 'MULTI_DEVICE', titleType: 'MOVIE', async: true })
       .expect(201);
 
-    // A live multi-device session would be WAITING here; async lets A swipe now.
     expect(res.body.session.status).toBe('IN_PROGRESS');
     expect(res.body.session.isAsync).toBe(true);
   });
@@ -398,12 +374,10 @@ describe('async sessions', () => {
     const session = created.body.session as { id: string; code: string };
     const titles = created.body.titles as { id: string }[];
 
-    // A swipes the whole deck now.
     for (const t of titles) {
       await vote(a.accessToken, session.id, t.id, 'PERSON_A', 'YES').expect(201);
     }
 
-    // A now sees it in "still going", waiting on B.
     const active = await request(app)
       .get('/api/sessions/active')
       .set(auth(a.accessToken))
@@ -411,7 +385,6 @@ describe('async sessions', () => {
     expect(active.body.active).toHaveLength(1);
     expect(active.body.active[0]).toMatchObject({ waitingOnPartner: true, yourTurn: false });
 
-    // B joins later and finishes.
     await request(app)
       .post(`/api/sessions/${session.code}/join`)
       .set(auth(b.accessToken))
@@ -421,7 +394,6 @@ describe('async sessions', () => {
       last = await vote(b.accessToken, session.id, t.id, 'PERSON_B', 'YES').expect(201);
     }
 
-    // B's final swipe completes the session server-side — no live socket needed.
     expect(last!.body.progress.bothDone).toBe(true);
     const detail = await request(app)
       .get(`/api/sessions/${session.id}`)
@@ -429,7 +401,6 @@ describe('async sessions', () => {
       .expect(200);
     expect(detail.body.session.status).toBe('COMPLETED');
 
-    // And it's no longer "active" for either of them.
     const afterA = await request(app)
       .get('/api/sessions/active')
       .set(auth(a.accessToken))
@@ -452,7 +423,6 @@ describe('multi-device join', () => {
       .expect(200);
 
     expect(res.body.session.status).toBe('IN_PROGRESS');
-    // Both phones must deal from the identical deck, in identical order.
     expect(res.body.titles.map((t: { id: string }) => t.id)).toEqual(titles.map((t) => t.id));
   });
 

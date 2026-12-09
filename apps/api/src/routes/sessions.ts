@@ -42,7 +42,6 @@ const LANGUAGE_IDS = LANGUAGE_FILTERS.map((l) => l.id) as [string, ...string[]];
 
 const createSchema = z.object({
   mode: z.enum(['SAME_DEVICE', 'MULTI_DEVICE']),
-  // Movie night or series night. Required — the client asks before anything else.
   titleType: z.enum(['MOVIE', 'TV']),
   mood: z.enum(MOOD_IDS as [string, ...string[]]).nullish(),
   maxRuntime: z.number().int().positive().max(600).nullish(),
@@ -56,7 +55,6 @@ const createSchema = z.object({
     .optional(),
   region: z.enum(REGIONS).optional(),
   services: z.array(z.enum(SERVICE_IDS as [string, ...string[]])).optional(),
-  // Same-device only: the two names typed at session start.
   personALabel: z.string().trim().min(1).max(24).optional(),
   personBLabel: z.string().trim().min(1).max(24).optional(),
   async: z.boolean().optional(),
@@ -130,7 +128,6 @@ sessionsRouter.post(
 const listQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(20).default(5),
   offset: z.coerce.number().int().min(0).default(0),
-  // Optional history filters. Absent = no filter on that axis.
   titleType: z.enum(['MOVIE', 'TV']).optional(),
   mode: z.enum(['SAME_DEVICE', 'MULTI_DEVICE']).optional(),
 });
@@ -170,7 +167,6 @@ sessionsRouter.get(
       select: { sessionId: true, titleId: true, voter: true },
     });
 
-    // sessionId -> titleId -> set of voters who said yes.
     const bySession = new Map<string, Map<string, Set<string>>>();
     for (const v of yesVotes) {
       const titles = bySession.get(v.sessionId) ?? new Map<string, Set<string>>();
@@ -190,7 +186,6 @@ sessionsRouter.get(
       );
     }
 
-    // One more query for the posters of everything matched, across all sessions.
     const allMatched = [...matchedTitleIds.values()].flat();
     const posters = new Map<string, string | null>();
     if (allMatched.length > 0) {
@@ -210,7 +205,6 @@ sessionsRouter.get(
         mode: s.mode,
         status: s.status,
         titleType: s.titleType,
-        // "The other person", from whichever side the caller was on.
         partnerLabel: iAmA ? s.personBLabel : s.personALabel,
         matchCount: matched.length,
         matchPosters: matched
@@ -324,7 +318,6 @@ sessionsRouter.post(
 
     const updated = await prisma.session.update({
       where: { id: session.id },
-      // Idempotent by nature: re-answering just overwrites the previous answer.
       data: { watchLoggedAt: new Date(), watchedTitleId },
     });
 
@@ -351,14 +344,13 @@ sessionsRouter.post(
       throw ApiError.badRequest("That's your own session — share the code with someone else.");
     }
 
-    // Someone else already took the second seat.
     if (session.personBId && session.personBId !== me.id) {
       throw ApiError.conflict('SESSION_FULL', 'Someone already joined that session.');
     }
 
     const joined =
       session.personBId === me.id
-        ? session // Rejoining; nothing to change.
+        ? session
         : await prisma.session.update({
             where: { id: session.id },
             data: {
@@ -371,7 +363,6 @@ sessionsRouter.post(
 
     const titles = await orderedTitles(joined);
 
-    // Wakes person A's waiting screen.
     emitSessionJoined(joined.id, {
       personALabel: joined.personALabel,
       personBLabel: joined.personBLabel,
@@ -438,7 +429,6 @@ sessionsRouter.post(
   }),
 );
 
-/** POST /api/sessions/:id/complete — both people are done; freeze the session. */
 sessionsRouter.post(
   '/:id/complete',
   wrap(async (req, res) => {
@@ -459,7 +449,6 @@ sessionsRouter.post(
   }),
 );
 
-/** GET /api/sessions/:id — session + its titles, for resuming or revisiting. */
 sessionsRouter.get(
   '/:id',
   wrap(async (req, res) => {
@@ -482,7 +471,6 @@ sessionsRouter.get(
 
     const votes = await prisma.vote.findMany({ where: { sessionId: session.id } });
 
-    // titleId -> { PERSON_A?: Decision, PERSON_B?: Decision }
     const byTitle = new Map<string, Partial<Record<Voter, Decision>>>();
     for (const v of votes) {
       const entry = byTitle.get(v.titleId) ?? {};
@@ -512,12 +500,10 @@ sessionsRouter.get(
       .sort((x, y) => closeness(x.otherDecision) - closeness(y.otherDecision))
       .slice(0, NEAR_MISS_LIMIT);
 
-    // One query for every title we might return — matches and near-misses both.
     const wantIds = [...matchedIds, ...nearMisses.map((n) => n.titleId)];
     const titles = await prisma.title.findMany({ where: { id: { in: wantIds } } });
     const byId = new Map(titles.map((t) => [t.id, t]));
 
-    // Keep queue order so the matches read in the order they were swiped.
     const ordered = session.titleQueue
       .filter((id) => matchedIds.includes(id) && byId.has(id))
       .map((id) => byId.get(id)!);
@@ -542,8 +528,6 @@ sessionsRouter.get(
     });
   }),
 );
-
-/* ------------------------------------------------------------------ helpers */
 
 async function orderedTitles(session: Session) {
   const titles = await prisma.title.findMany({ where: { id: { in: session.titleQueue } } });
@@ -578,7 +562,6 @@ async function loadSessionForUser(id: string, userId: string): Promise<Session> 
   return session;
 }
 
-/** How far each person has got. Drives the waiting state and the completion check. */
 async function getProgress(session: Session) {
   const counts = await prisma.vote.groupBy({
     by: ['voter'],

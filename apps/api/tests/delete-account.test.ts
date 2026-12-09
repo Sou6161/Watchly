@@ -13,7 +13,6 @@ describe('account deletion', () => {
       .send({ password: 'not-the-password' })
       .expect(401);
 
-    // Still there.
     await request(app).get('/api/me').set(auth(a.accessToken)).expect(200);
   });
 
@@ -28,7 +27,6 @@ describe('account deletion', () => {
 
     await request(app).get('/api/me').set(auth(a.accessToken)).expect(401);
 
-    // And the refresh token can't resurrect it.
     await request(app)
       .post('/api/auth/refresh')
       .send({ refreshToken: a.refreshToken })
@@ -86,7 +84,6 @@ describe('account deletion', () => {
       .send({ password: 'couch-potato-9' })
       .expect(204);
 
-    // The session survives, and Alice can still open it.
     const still = await request(app)
       .get(`/api/sessions/${sessionId}`)
       .set(auth(a.accessToken))
@@ -113,7 +110,6 @@ describe('account deletion', () => {
       .send({ password: 'couch-potato-9' })
       .expect(204);
 
-    // Alice's account is intact, just without a saved partner.
     const alice = await request(app).get('/api/me').set(auth(a.accessToken)).expect(200);
     expect(alice.body.partnerId).toBeNull();
     expect(alice.body.partner).toBeNull();

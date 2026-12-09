@@ -81,8 +81,6 @@ function Profile({ profile, name }: { profile: TasteProfile; name: string }) {
 
   return (
     <View style={s.body}>
-      {/* The headline — the one number that says whether your taste actually
-          matches. Softened to a warm frame, never a cold percentage grade. */}
       <Animated.View entering={FadeInDown.duration(420)} style={s.hero}>
         {agreementPct === null ? (
           <>
@@ -97,8 +95,6 @@ function Profile({ profile, name }: { profile: TasteProfile; name: string }) {
         )}
       </Animated.View>
 
-      {/* Weekly rhythm — the returning ritual. A live streak is a reason to come
-          back this week; a broken one is a gentle nudge, never a scold. */}
       {(profile.streakWeeks > 0 || profile.thisWeek > 0) && (
         <Animated.View entering={FadeInDown.duration(400)} style={s.recap}>
           <Text style={s.recapFlame}>{profile.streakWeeks > 0 ? '🔥' : '🎬'}</Text>
@@ -125,8 +121,6 @@ function Profile({ profile, name }: { profile: TasteProfile; name: string }) {
         <Stat value={`${yesPct}%`} label={`${name}'s yes rate`} />
       </View>
 
-      {/* The loop, closed: the last thing you actually watched. Gives the
-          "watched together" number a face. */}
       {profile.lastWatched && (
         <Animated.View entering={FadeInDown.delay(80).duration(420)}>
           <Pressable
@@ -173,7 +167,6 @@ function Profile({ profile, name }: { profile: TasteProfile; name: string }) {
         </Animated.View>
       )}
 
-      {/* Only offer the share card once there's a real number to show off. */}
       {agreementPct !== null && (
         <Button
           label="📸  Share our sync"
@@ -194,7 +187,6 @@ function Stat({ value, label }: { value: string; label: string }) {
   );
 }
 
-/** Warm, never clinical — a low score should read as "opposites attract", not a failing grade. */
 function agreementBlurb(pct: number): string {
   if (pct >= 66) return 'You two are dangerously in sync.';
   if (pct >= 40) return 'A healthy amount of overlap.';

@@ -7,7 +7,6 @@ export default function Index() {
   const user = useUser();
   const loading = useAuthLoading();
 
-  // Still checking SecureStore for an existing session.
   if (loading) {
     return (
       <View style={s.boot}>

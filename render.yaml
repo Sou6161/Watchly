@@ -3,22 +3,9 @@ services:
     name: watchly-api
     runtime: node
     plan: free
-    region: singapore # Closest Render region to the India-first user base.
+    region: singapore # closest to India-first users
 
-    # Built from the repo root, not apps/api: the API imports @watchly/shared as a
-    # workspace package, so npm has to install from the workspace root or the
-    # import can't resolve.
-    #
-    # `migrate deploy` (not `db push`) applies the committed migrations. It only
-    # ever moves forward and never drops data — `db push` can, which is why it
-    # stays a local-development tool. It runs at build, before the new instance
-    # takes traffic, so the schema is always ahead of the code that needs it.
-    # --include=dev is REQUIRED, not optional. Render sets NODE_ENV=production, and
-    # npm then omits devDependencies — but TypeScript, Prisma's CLI and every
-    # @types/* package are devDependencies, and all of them are needed to *compile*
-    # even though none are needed to *run*. Without this the build fails with
-    # "Could not find a declaration file for module 'express'", which looks like a
-    # missing package rather than what it is: a stripped install.
+    # Build from the repo root (workspace) with dev deps, which the TypeScript build needs.
     buildCommand: >-
       npm ci --include=dev &&
       npm run db:deploy --workspace=@watchly/api &&
@@ -32,11 +19,7 @@ services:
       - key: NODE_ENV
         value: production
 
-      # PORT is NOT declared here. Render injects it into every web service, and
-      # env.ts reads it (defaulting to 4000 locally). Declaring it via fromService
-      # would be a self-reference — the service pointing at its own port.
-
-      # Set these in the Render dashboard — never in this file, which is committed.
+      # PORT is injected by Render. Set the secrets below in the Render dashboard.
       - key: DATABASE_URL
         sync: false # Neon POOLED connection string
       - key: DIRECT_URL
@@ -44,7 +27,7 @@ services:
       - key: TMDB_API_KEY
         sync: false
 
-      # Generated once, then stored. Rotating either logs everyone out.
+      # Rotating either logs everyone out.
       - key: JWT_ACCESS_SECRET
         generateValue: true
       - key: JWT_REFRESH_SECRET

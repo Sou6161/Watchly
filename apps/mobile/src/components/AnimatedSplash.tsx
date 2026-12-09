@@ -20,8 +20,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { bgGradient, colors, spacing, type } from '../theme';
 
-const MARK = 132; // play-mark canvas size
-const GLOW = 300; // red bloom diameter
+const MARK = 132;
+const GLOW = 300;
 
 export function AnimatedSplash({ onFinish }: { onFinish: () => void }) {
   const glow = useSharedValue(0);
@@ -34,16 +34,12 @@ export function AnimatedSplash({ onFinish }: { onFinish: () => void }) {
   useEffect(() => {
     const easeOut = Easing.out(Easing.cubic);
 
-    // The bloom leads, so the mark lands into light.
     glow.value = withTiming(1, { duration: 760, easing: easeOut });
-    // Spring gives the mark a crafted, physical arrival rather than a linear pop.
     mark.value = withSpring(1, { damping: 11, stiffness: 130, mass: 0.9 });
-    // Wordmark rises out from behind its own baseline.
     word.value = withDelay(320, withTiming(1, { duration: 560, easing: easeOut }));
     rule.value = withDelay(620, withTiming(1, { duration: 480, easing: easeOut }));
     tag.value = withDelay(820, withTiming(1, { duration: 460, easing: easeOut }));
 
-    // Hold a beat on the finished lockup, then dissolve into the app.
     fade.value = withDelay(
       1780,
       withTiming(0, { duration: 460, easing: Easing.in(Easing.quad) }, (done) => {
@@ -78,7 +74,6 @@ export function AnimatedSplash({ onFinish }: { onFinish: () => void }) {
     <Animated.View style={[StyleSheet.absoluteFill, s.root, container]} pointerEvents="none">
       <LinearGradient colors={bgGradient} style={StyleSheet.absoluteFill} />
 
-      {/* Cinematic vignette — pulls the eye to centre, fitting for a film app. */}
       <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
         <Defs>
           <RadialGradient id="vignette" cx="50%" cy="46%" r="75%">
@@ -90,15 +85,7 @@ export function AnimatedSplash({ onFinish }: { onFinish: () => void }) {
       </Svg>
 
       <View style={s.center}>
-        {/*
-          The glow and the mark are locked to ONE fixed-size box and centered
-          against THAT box, not against the wider column of siblings below. An
-          absolutely-positioned glow with no top/left was left to Yoga's default
-          placement, which isn't guaranteed to land on the same centre as the
-          mark once there's a multi-line stack of siblings underneath it — that
-          was the "glow sits a little low" bug. absoluteFillObject pins it to
-          exactly the badge's box, so both layers share one centre, always.
-        */}
+        {/* Glow and mark share one fixed box so both are centred on the same point. */}
         <View style={s.badge}>
           <Animated.View style={[StyleSheet.absoluteFillObject, s.glowFill, glowStyle]} pointerEvents="none">
             <Svg width={GLOW} height={GLOW}>
@@ -113,7 +100,6 @@ export function AnimatedSplash({ onFinish }: { onFinish: () => void }) {
             </Svg>
           </Animated.View>
 
-          {/* The play mark, drawn as vector so it stays crisp at any density. */}
           <Animated.View style={markStyle}>
             <Svg width={MARK} height={MARK} viewBox="0 0 100 100">
               <Defs>
@@ -134,7 +120,6 @@ export function AnimatedSplash({ onFinish }: { onFinish: () => void }) {
           </Animated.View>
         </View>
 
-        {/* Wordmark rises out from behind its baseline (overflow clips the slide). */}
         <View style={s.wordMask}>
           <Animated.Text style={[s.wordmark, wordStyle]}>Watchly</Animated.Text>
         </View>

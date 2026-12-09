@@ -27,8 +27,7 @@ export function WatchCheckCard({
         body: { watchedTitleId },
       });
     } catch {
-      // Non-fatal: the prompt reappears next launch if this didn't land. Better a
-      // second ask than a silently-lost answer.
+      // Non-fatal: the prompt reappears next launch.
     } finally {
       onAnswered();
     }

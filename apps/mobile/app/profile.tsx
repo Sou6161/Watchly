@@ -80,8 +80,6 @@ export default function Profile() {
     setDeleteError('');
     try {
       await deleteAccount(password);
-      // No navigation needed — the root layout redirects to /auth/login the moment
-      // `user` becomes null.
     } catch (e) {
       setDeleteError(e instanceof ApiError ? e.message : 'Could not delete. Try again.');
     } finally {
@@ -193,9 +191,7 @@ export default function Profile() {
         </Pressable>
       </View>
 
-      {/* Required by App Store Guideline 5.1.1(v): an app that lets you create an
-          account must let you delete it, in-app. Password-gated and spelled out,
-          because it is irreversible and nobody should reach it by fumbling. */}
+      {/* Required by App Store Guideline 5.1.1(v): in-app account deletion. */}
       <Modal visible={deleting} transparent animationType="fade" onRequestClose={cancelDelete}>
         <View style={s.modalBackdrop}>
           <View style={s.modalCard}>

@@ -15,14 +15,13 @@ async function main() {
 
     for (const svc of STREAMING_SERVICES) {
       const ids = providerIdsInRegion(svc, region);
-      if (ids.length === 0) continue; // Not offered here — nothing to check.
+      if (ids.length === 0) continue;
 
       for (const id of ids) {
         const actual = live.get(id);
         if (actual) {
           console.log(`  OK    ${svc.label.padEnd(14)} id=${id} -> "${actual}"`);
         } else {
-          // Suggest what the id probably should be, by name.
           const guess = [...live.entries()].find(([, name]) =>
             name.toLowerCase().includes(svc.label.toLowerCase().split(' ')[0]!),
           );

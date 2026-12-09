@@ -18,7 +18,7 @@ httpServer.listen(env.PORT, () => {
 let shuttingDown = false;
 
 async function shutdown(signal: string) {
-  if (shuttingDown) return; // A second SIGTERM shouldn't restart the teardown.
+  if (shuttingDown) return;
   shuttingDown = true;
   console.log(`${signal} received — shutting down.`);
 

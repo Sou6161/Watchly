@@ -134,8 +134,6 @@ function FenceCard({
           )}
         </Pressable>
 
-        {/* Poster is already claimed by "tap for trailer" above — the title is
-            the details affordance instead, so the two never compete. */}
         <Pressable
           onPress={() => router.push(`/title/${title.id}`)}
           style={({ pressed }) => [s.cardBody, pressed && s.pressed]}

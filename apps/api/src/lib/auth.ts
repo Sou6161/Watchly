@@ -65,7 +65,6 @@ export async function issueTokens(userId: string): Promise<AuthTokens> {
   return { accessToken, refreshToken };
 }
 
-/** Validates a refresh token against both its signature and the stored hash. */
 export async function rotateRefreshToken(refreshToken: string): Promise<{
   tokens: AuthTokens;
   user: User;

@@ -27,7 +27,6 @@ export default function Home() {
       let cancelled = false;
       (async () => {
         try {
-          // Just a peek — the full, filterable history lives on /nights.
           const res = await api<{ sessions: SessionSummary[] }>('/api/sessions?limit=3');
           if (cancelled) return;
           setSessions(res.sessions);
@@ -48,7 +47,6 @@ export default function Home() {
         }
       })();
 
-      // Open async sessions — "waiting on them to finish". Also independent.
       (async () => {
         try {
           const res = await api<ActiveResponse>('/api/sessions/active');
@@ -100,7 +98,6 @@ export default function Home() {
         </View>
 
         <View style={s.actions}>
-          {/* One tap to start with a saved partner — the whole point of saving them. */}
           {user.partner && (
             <Button
               label={`Start with ${user.partner.displayName}`}
@@ -125,8 +122,6 @@ export default function Home() {
           />
         </View>
 
-        {/* The rest of the app, in one glance — these used to be small text
-            links buried in the top bar, easy to never notice. */}
         <View style={s.quickLinks}>
           <QuickLink emoji="🎲" label="Surprise" onPress={() => router.push('/surprise')} />
           <QuickLink emoji="🤔" label="On the fence" onPress={() => router.push('/watchlist')} />
@@ -197,11 +192,6 @@ export default function Home() {
   );
 }
 
-/**
- * Time-appropriate greeting, from the device's local clock. Called during render
- * rather than held in state — home re-renders on every focus (useFocusEffect
- * refetches), so it stays correct without a timer ticking in the background.
- */
 function greeting(now = new Date()): string {
   const hour = now.getHours();
   if (hour < 5) return 'Late night';
@@ -234,7 +224,6 @@ function QuickLink({
   );
 }
 
-/** An open async night: "waiting on them", or "your turn" if you left cards unswiped. */
 function ActiveRow({ active, onPress }: { active: ActiveSession; onPress: () => void }) {
   const { partnerLabel, progress, yourTurn, waitingOnPartner } = active;
 
@@ -322,7 +311,6 @@ const s = StyleSheet.create({
   },
   historyLabel: { ...type.label, color: colors.textMuted },
   seeAll: { ...type.caption, color: colors.gold },
-  // Shared by ActiveRow (the async "still going" strip).
   rowPressed: { opacity: 0.8 },
   rowBody: { flex: 1, minWidth: 0 },
   rowTitle: { ...type.label, color: colors.text },

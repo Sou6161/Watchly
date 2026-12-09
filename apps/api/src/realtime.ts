@@ -19,7 +19,6 @@ type WatchlySocket = Socket<ClientToServerEvents, ServerToClientEvents, never, S
 
 let io: Server<ClientToServerEvents, ServerToClientEvents, never, SocketData> | null = null;
 
-/** Everyone in a session shares one room, keyed by session id. */
 const room = (sessionId: string) => `session:${sessionId}`;
 
 export function initRealtime(httpServer: HttpServer) {
@@ -56,7 +55,7 @@ export function initRealtime(httpServer: HttpServer) {
         const isA = session.personAId === userId;
         const isB = session.personBId === userId;
 
-        // Only the two people in the session may listen in on it.
+        // Only the two people in the session may join its room.
         if (!isA && !isB) return ack({ ok: false, message: 'That session no longer exists.' });
 
         if (session.status === 'ABANDONED') {
@@ -69,7 +68,6 @@ export function initRealtime(httpServer: HttpServer) {
 
         await socket.join(room(sessionId));
 
-        // Tell the partner we're back, if they're already here waiting.
         socket.to(room(sessionId)).emit('partner:reconnected');
 
         ack({ ok: true, voter });

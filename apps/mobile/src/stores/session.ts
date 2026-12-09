@@ -11,8 +11,6 @@ export type Phase =
   | 'PERSON_B'
   | 'SWIPING'
   | 'WAITING_FOR_PARTNER'
-  // Async: this phone finished its deck and there's nothing to wait on live —
-  // person B will pick it up whenever. The swipe screen shows the code to share.
   | 'ASYNC_DONE'
   | 'DONE';
 
@@ -24,11 +22,9 @@ interface SessionStore {
   phase: Phase;
   votes: Record<string, Decision>;
 
-  /** Multi-device only: which side this phone is. */
   voter: Voter;
   progress: SessionProgressPayload | null;
   partnerConnected: boolean;
-  /** Set when the server abandons the session out from under us. */
   abandoned: boolean;
 
   creating: boolean;
@@ -43,18 +39,15 @@ interface SessionStore {
 
 interface CreateOpts {
   mode: 'SAME_DEVICE' | 'MULTI_DEVICE';
-  /** Movie night or series night — never a deck with both. */
   titleType: 'MOVIE' | 'TV';
   mood?: string | null;
   maxRuntime?: number | null;
-  /** Extra rules, sent as ids the server resolves. Omitted = no-op. */
   era?: string;
   rating?: string;
   language?: string;
   deckSize?: number;
   personALabel?: string;
   personBLabel?: string;
-  /** Multi-device only: swipe now, let person B finish later. */
   async?: boolean;
 }
 
@@ -107,7 +100,6 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
         session: res.session,
         titles: res.titles,
         creating: false,
-        // Whoever joins by code is always person B.
         voter: 'PERSON_B',
         phase: 'SWIPING',
         partnerConnected: true,
@@ -119,10 +111,8 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
     }
   },
 
-  /** Opens the socket and subscribes to this session's room. LIVE multi-device only. */
   connect: async () => {
     const { session } = get();
-    // Async sessions have no live partner to sync with — no socket, no lobby.
     if (!session || session.mode !== 'MULTI_DEVICE' || session.isAsync) return;
 
     const socket = await getSocket();
@@ -189,15 +179,13 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
         bothDone = res.progress.bothDone;
         set({ progress: res.progress });
       } catch {
-        // Treat a failed final vote as "not complete" — the share screen invites
-        // them to come back, and the vote retries idempotently if they do.
+        // A failed final vote counts as not complete; it retries idempotently.
       }
       set({ phase: bothDone ? 'DONE' : 'ASYNC_DONE', votes: nextVotes });
       return;
     }
 
     api(`/api/sessions/${session.id}/votes`, { method: 'POST', body }).catch(() => {
-      // Swallowed on purpose — see above. Losing one vote must not break the run.
     });
 
     if (!last) {
@@ -213,7 +201,6 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
     const nextPhase: Phase = phase === 'PERSON_A' ? 'HANDOFF' : 'DONE';
     set({
       phase: nextPhase,
-      // Person B starts over at the top of the same deck, in the same order.
       index: nextPhase === 'HANDOFF' ? 0 : index,
       votes: nextVotes,
     });
@@ -226,7 +213,6 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
   reset: () => set({ ...initial }),
 }));
 
-/** Called from the handoff screen when person B takes the phone. */
 export function startPersonB() {
   useSessionStore.setState({ phase: 'PERSON_B', index: 0 });
 }

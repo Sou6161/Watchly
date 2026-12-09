@@ -10,12 +10,10 @@ import {
 import { buildQueue, type QueueFilters } from './queue.js';
 import { env } from '../env.js';
 
-/** How many raw candidates to pull for each title we actually need. */
 const OVERFETCH = 2.5;
 
 const CONCURRENCY = 20;
 
-/** Give up after this many TMDB rounds rather than stall the user forever. */
 const MAX_ROUNDS = 3;
 
 const STALE_AFTER_DAYS = 7;
@@ -50,7 +48,7 @@ export async function ensureQueue(
 
   for (let round = 1; round < MAX_ROUNDS && queue.length < filters.limit; round++) {
     const added = await refreshFilterWindow(prisma, filters, round);
-    if (added === 0) break; // TMDB has nothing more for these filters.
+    if (added === 0) break;
     queue = await buildQueue(prisma, filters, excludeForUserIds);
   }
 
@@ -168,7 +166,6 @@ async function refreshFilterWindow(
         watch_region: region,
         with_watch_providers: providerIds.join('|'),
         with_watch_monetization_types: 'flatrate|free|ads',
-        // The live popularity ranking — this is what makes "latest" actually latest.
         sort_by: 'popularity.desc',
         'vote_count.gte': '20',
         page: String(page),
@@ -294,7 +291,7 @@ async function buildTitleRow(
     releaseYear: date ? Number(date.slice(0, 4)) : null,
     runtime: runtime ?? null,
     rating: item.vote_average,
-    // Cached but never sent to a card — the spec forbids plot synopses (spoilers).
+    // Cached but never sent to cards: no plot synopses (spoilers).
     overview: item.overview || null,
     language: item.original_language,
     topCast: extractCast(d) as unknown as Prisma.InputJsonValue,

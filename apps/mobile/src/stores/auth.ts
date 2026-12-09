@@ -6,7 +6,6 @@ import { identify, resetAnalytics } from '../lib/analytics';
 
 interface AuthStore {
   user: PublicUser | null;
-  /** True until we've checked SecureStore for an existing session on launch. */
   loading: boolean;
 
   restore: () => Promise<void>;
@@ -21,17 +20,14 @@ export const useAuthStore = create<AuthStore>((set) => ({
   user: null,
   loading: true,
 
-  /** Called once on mount from the root layout. */
   restore: async () => {
     try {
       const tokens = await loadTokens();
       if (!tokens) return;
-      // api() transparently refreshes if the stored access token is stale.
       const me = await api<PublicUser>('/api/me');
       identify(me.id, { region: me.region, services: me.services.length });
       set({ user: me });
     } catch {
-      // Expired or revoked — stay signed out. api() already cleared the tokens.
     } finally {
       set({ loading: false });
     }
@@ -63,8 +59,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
     try {
       await api<void>('/api/auth/logout', { method: 'POST' });
     } catch {
-      // Even if the server call fails (offline, already-expired token), the local
-      // session must go — the user asked to sign out.
+      // Clear the local session even if the server call fails.
     }
     await clearTokens();
     resetAnalytics();

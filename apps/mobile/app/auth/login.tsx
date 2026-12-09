@@ -20,7 +20,7 @@ export default function Login() {
     setFields({});
     try {
       await login({ email: email.trim(), password });
-      // No navigation here — useProtectedRoute redirects once `user` is set.
+      // useProtectedRoute redirects once `user` is set.
     } catch (e) {
       if (e instanceof ApiError) {
         setError(e.message);

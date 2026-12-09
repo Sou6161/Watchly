@@ -8,16 +8,12 @@ export const colors = {
   bgBottom: '#0D0418',
 
   text: '#FFF5E1',
-  /** Warm white at reduced emphasis — for labels, helper copy, placeholders. */
   textMuted: 'rgba(255, 245, 225, 0.62)',
   textFaint: 'rgba(255, 245, 225, 0.38)',
 
-  /** Surfaces that sit on top of the gradient (inputs, cards, chips). */
   surface: 'rgba(255, 245, 225, 0.06)',
   surfaceActive: 'rgba(233, 69, 96, 0.16)',
-  /** Opaque card fill. Must NOT be translucent: Android draws elevation and
-   *  borders against the view's backing rect, so a see-through fill leaks a pale
-   *  box out past the rounded corners. */
+  /** Must be opaque: Android leaks a pale box past rounded corners with translucent fills. */
   surfaceSolid: '#241640',
   border: 'rgba(255, 245, 225, 0.12)',
   borderActive: '#E94560',
@@ -25,13 +21,11 @@ export const colors = {
   danger: '#FF6B6B',
 } as const;
 
-/** The full-screen background gradient, top to bottom. */
 export const bgGradient = [colors.bgTop, colors.bgBottom] as const;
 
 export const radii = {
   sm: 10,
   md: 16,
-  /** Spec: cards are 24px. */
   card: 24,
   pill: 999,
 } as const;
@@ -61,7 +55,7 @@ export const type = {
   caption: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
 } as const;
 
-/** Spec: soft red glow on cards. iOS reads shadow*, Android only reads elevation. */
+/** iOS reads shadow*, Android only reads elevation. */
 export const glow = {
   shadowColor: colors.red,
   shadowOpacity: 0.15,

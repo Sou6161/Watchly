@@ -36,13 +36,11 @@ function useProtectedRoute() {
       return;
     }
 
-    // Signed in but never picked region/services: onboarding is the only stop.
     if (!user.onboarded) {
       if (!onOnboarding) router.replace('/onboarding');
       return;
     }
 
-    // Fully set up — bounce off the auth and onboarding screens.
     if (inAuthFlow || onOnboarding) router.replace('/home');
   }, [user, loading, segments, router]);
 }
@@ -50,7 +48,6 @@ function useProtectedRoute() {
 function RootNavigator() {
   const restore = useAuthStore((s) => s.restore);
 
-  // Resume an existing session on cold start.
   useEffect(() => {
     initAnalytics();
     restore();
@@ -102,13 +99,11 @@ export default function RootLayout() {
     <GestureHandlerRootView style={s.flex}>
       <StatusBar style="light" />
       <RootNavigator />
-      {/* Sits above the app and dissolves once its animation completes. */}
       {!splashDone && <AnimatedSplash onFinish={() => setSplashDone(true)} />}
     </GestureHandlerRootView>
   );
 }
 
 const s = StyleSheet.create({
-  // Dark, so even the root view behind the navigator never flashes white.
   flex: { flex: 1, backgroundColor: colors.bgBottom },
 });

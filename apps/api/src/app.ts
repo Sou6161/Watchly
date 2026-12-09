@@ -21,7 +21,6 @@ export function createApp({ rateLimit = true }: { rateLimit?: boolean } = {}) {
 
   const auth = rateLimit ? [authLimiter] : [];
   const general = rateLimit ? [apiLimiter] : [];
-  // Signup gets its own, stricter bucket — see the note on signupLimiter.
   const signup = rateLimit ? [signupLimiter] : [];
 
   if (signup.length > 0) app.use('/api/auth/signup', ...signup);

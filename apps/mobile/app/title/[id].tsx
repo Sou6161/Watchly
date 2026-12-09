@@ -129,8 +129,6 @@ export default function TitleDetails() {
       });
       router.push(`/title/${res.title.id}`);
     } catch {
-      // Non-fatal — this is a bonus row, not the point of the screen. The
-      // thumbnail just stops spinning and nothing happens.
     } finally {
       setResolving(null);
     }
@@ -139,12 +137,7 @@ export default function TitleDetails() {
   return (
     <View style={s.root}>
       <ScrollView showsVerticalScrollIndicator={false} bounces={false}>
-        {/* Cinematic hero. A real backdrop shot renders crisp and full quality —
-            it's already a wide, hero-shaped image. Older cached titles from
-            before backdrops were tracked (or the rare TMDB entry with none) fall
-            back to the poster itself, softened into a backdrop with a blur.
-            Full-bleed under the status bar on purpose — a details page is the
-            one screen in the app that earns an edge-to-edge moment. */}
+        {/* Backdrop hero; older titles without one fall back to a blurred poster. */}
         <View style={s.hero}>
           {title.backdropUrl ? (
             <Image source={{ uri: title.backdropUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />

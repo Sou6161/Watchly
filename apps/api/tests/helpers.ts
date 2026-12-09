@@ -26,7 +26,6 @@ export async function signUp(email: string, displayName: string) {
 
 let nextTmdbId = 1000;
 
-/** Seeds titles that will actually survive the queue filter (IN + netflix). */
 export async function seedTitles(count: number, overrides: Partial<Prisma.TitleCreateInput> = {}) {
   const titles = [];
   for (let i = 0; i < count; i++) {

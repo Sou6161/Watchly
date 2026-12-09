@@ -6,8 +6,6 @@ on:
   pull_request:
 
 concurrency:
-  # A new push supersedes the one before it — no point burning minutes on a commit
-  # nobody is waiting for any more.
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
@@ -24,7 +22,7 @@ jobs:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: watchly_test
         ports: ['5432:5432']
-        # Without this the job races the container and the first query fails.
+        # Wait for Postgres to be ready before the first query.
         options: >-
           --health-cmd="pg_isready -U postgres"
           --health-interval=5s
@@ -34,8 +32,7 @@ jobs:
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/watchly_test
       DIRECT_URL: postgresql://postgres:postgres@localhost:5432/watchly_test
-      # Test-only. Real secrets live in Render; these just have to be long enough
-      # and different from each other, which the app enforces at boot.
+      # Test-only secrets; real ones live in Render.
       JWT_ACCESS_SECRET: ci_access_secret_at_least_32_chars_long_ok
       JWT_REFRESH_SECRET: ci_refresh_secret_at_least_32_chars_long_x
 
@@ -49,8 +46,6 @@ jobs:
 
       - run: npm ci
 
-      # Applies the same committed migrations Render will run. If a migration is
-      # missing or broken, CI fails here rather than in production.
       - name: Apply migrations
         run: npm run db:deploy --workspace=@watchly/api
 
@@ -83,16 +78,7 @@ jobs:
         run: npx tsc --noEmit
         working-directory: apps/mobile
 
-      # This is the step that earns its keep.
-      #
-      # Typechecking would not have caught a single one of the serious bugs this
-      # project actually hit: a duplicate React hoisted into the workspace root, a
-      # react-native-worklets version whose native ABI didn't match Expo Go's, or a
-      # Metro resolver config that couldn't see nested node_modules. All three
-      # typechecked perfectly and died the moment the bundle was built.
-      #
-      # `expo export` runs the real Metro + Babel pipeline headlessly (~15s) and
-      # fails on any of them.
+      # Real Metro + Babel bundle: catches dependency/config breaks that typecheck misses.
       - name: Bundle (Metro + Babel, both platforms)
         run: |
           npx expo export --platform android --output-dir /tmp/export-android

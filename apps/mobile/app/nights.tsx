@@ -35,7 +35,6 @@ export default function Nights() {
     [kind, mode],
   );
 
-  // Reload from the top whenever a filter changes.
   useEffect(() => {
     let cancelled = false;
     setSessions(null);
@@ -63,7 +62,6 @@ export default function Nights() {
       setSessions((prev) => [...(prev ?? []), ...res.sessions]);
       setHasMore(res.hasMore);
     } catch {
-      // Leave what's loaded; the button stays so they can retry.
     } finally {
       setLoadingMore(false);
     }

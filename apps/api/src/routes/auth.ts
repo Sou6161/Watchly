@@ -17,7 +17,6 @@ import { env } from '../env.js';
 
 export const authRouter = Router();
 
-/** Sleeps until `floor` ms have elapsed since `startedAt`. No-op if already past. */
 async function padTo(startedAt: number, floor: number): Promise<void> {
   const remaining = floor - (Date.now() - startedAt);
   if (remaining > 0) await new Promise((r) => setTimeout(r, remaining));
@@ -29,9 +28,7 @@ const signupSchema = z
     password: z.string(),
     displayName: z.string().trim().min(1, 'Tell us what to call you.').max(40),
   })
-  // Checked here, against the (already normalised) email, so "sourabh@x.com" with
-  // the password "sourabh123" is rejected. The client runs the same rule for
-  // instant feedback, but a client-side rule is a suggestion — this is the control.
+  // Reject passwords built from the email; the client check is only for instant feedback.
   .superRefine((val, ctx) => {
     const problem = checkPassword(val.password, val.email);
     if (!problem.ok) {

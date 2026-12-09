@@ -19,7 +19,6 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
 
     const user = await prisma.user.findUnique({ where: { id: sub } });
     if (!user) {
-      // Token is validly signed but the account is gone.
       throw ApiError.unauthorized();
     }
 

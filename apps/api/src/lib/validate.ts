@@ -8,7 +8,6 @@ export function parseBody<T extends z.ZodTypeAny>(schema: T, body: unknown): z.i
   const fields: Record<string, string> = {};
   for (const issue of result.error.issues) {
     const key = issue.path.join('.') || '_';
-    // Keep the first message per field; later ones are usually noise.
     fields[key] ??= issue.message;
   }
   throw ApiError.validation(fields);

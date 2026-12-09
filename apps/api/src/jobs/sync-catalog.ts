@@ -85,7 +85,6 @@ export async function syncCatalog(): Promise<{ scanned: number; cached: number; 
       }
     }
 
-    // Gentle on TMDB, and this job has all night.
     await sleep(120);
   }
 

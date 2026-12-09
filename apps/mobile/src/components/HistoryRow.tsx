@@ -2,7 +2,6 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { moodById, type SessionSummary } from '@watchly/shared';
 import { colors, radii, spacing, type } from '../theme';
 
-/** One night in the history — a poster stack, who it was with, and how it went. */
 export function HistoryRow({
   session,
   onPress,
@@ -18,8 +17,6 @@ export function HistoryRow({
       onPress={onPress}
       style={({ pressed }) => [s.row, pressed && s.rowPressed]}
     >
-      {/* A little stack of the matched posters — the fastest way to recognise a
-          night you half-remember. */}
       <View style={s.stack}>
         {session.matchPosters.length > 0 ? (
           session.matchPosters.map((uri, i) => (
@@ -57,7 +54,6 @@ export function HistoryRow({
   );
 }
 
-/** Relative for the recent past, absolute once it stops being "the other night". */
 export function formatWhen(iso: string | null): string {
   if (!iso) return '';
   const then = new Date(iso);

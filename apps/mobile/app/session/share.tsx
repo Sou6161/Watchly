@@ -25,7 +25,6 @@ export default function ShareSession() {
   };
 
   if (!code) {
-    // Nothing to share without a code — bail back home rather than show a blank.
     router.replace('/home');
     return null;
   }

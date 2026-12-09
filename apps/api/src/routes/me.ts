@@ -28,7 +28,6 @@ meRouter.get(
         OR: [{ personAId: me.id }, { personBId: me.id }],
         status: 'COMPLETED',
       },
-      // Newest first so the first watched title we meet is the most recent one.
       orderBy: { completedAt: 'desc' },
       select: {
         personAId: true,
@@ -57,7 +56,6 @@ meRouter.get(
     for (const session of sessions) {
       if (session.watchedTitleId) {
         watchedTogether++;
-        // Sessions are newest-first, so the first one wins.
         if (lastWatchedTitleId === null) lastWatchedTitleId = session.watchedTitleId;
       }
 

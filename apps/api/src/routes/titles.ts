@@ -29,7 +29,7 @@ titlesRouter.use(requireAuth);
 
 const querySchema = z.object({
   region: z.enum(REGIONS).optional(),
-  // Repeatable (?services=netflix&services=prime) or comma-separated.
+  // Repeatable (?services=a&services=b) or comma-separated.
   services: z
     .union([z.string(), z.array(z.string())])
     .optional()

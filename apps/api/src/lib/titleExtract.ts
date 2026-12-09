@@ -3,14 +3,12 @@ import { BACKDROP_BASE, PROFILE_BASE, type TmdbDetail } from './tmdb.js';
 
 const RECOMMENDATION_POSTER_BASE = 'https://image.tmdb.org/t/p/w342';
 
-/** A full-bleed hero image, or null for the (rare) title TMDB has none for. */
 export function extractBackdrop(d: TmdbDetail): string | null {
   return d.backdrop_path ? `${BACKDROP_BASE}${d.backdrop_path}` : null;
 }
 
 const MAX_CAST = 8;
 
-/** Top-billed cast, TMDB's own `order` field — already sorted, so no re-ranking. */
 export function extractCast(d: TmdbDetail): { name: string; character: string; profileUrl: string | null }[] {
   return (d.credits?.cast ?? []).slice(0, MAX_CAST).map((c) => ({
     name: c.name,

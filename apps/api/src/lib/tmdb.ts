@@ -2,9 +2,7 @@ import { env } from '../env.js';
 
 const BASE = 'https://api.themoviedb.org/3';
 export const POSTER_BASE = 'https://image.tmdb.org/t/p/w780';
-/** Wide enough for a full-bleed hero without shipping a multi-MB original. */
 export const BACKDROP_BASE = 'https://image.tmdb.org/t/p/w1280';
-/** Small — these render as ~50px circular headshots in a cast row. */
 export const PROFILE_BASE = 'https://image.tmdb.org/t/p/w185';
 
 function authFor(url: URL): Record<string, string> {
@@ -44,7 +42,6 @@ async function tmdb<T>(path: string, params: Record<string, string> = {}): Promi
       continue;
     }
 
-    // 5xx from TMDB is usually transient; back off and retry.
     if (res.status >= 500) {
       if (last) throw new Error(`TMDB ${res.status} on ${path} after ${MAX_ATTEMPTS} attempts.`);
       await sleep(2 ** attempt * 500);
@@ -52,7 +49,6 @@ async function tmdb<T>(path: string, params: Record<string, string> = {}): Promi
     }
 
     if (!res.ok) {
-      // 4xx (bad key, unknown id) won't fix itself — fail immediately.
       throw new Error(`TMDB ${res.status} on ${path}: ${await res.text()}`);
     }
 
@@ -64,12 +60,10 @@ async function tmdb<T>(path: string, params: Record<string, string> = {}): Promi
 
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/* --------------------------------------------------------------- responses */
-
 export interface TmdbListItem {
   id: number;
-  title?: string; // movies
-  name?: string; // tv
+  title?: string;
+  name?: string;
   poster_path: string | null;
   release_date?: string;
   first_air_date?: string;
@@ -108,13 +102,13 @@ interface TmdbCastMember {
 
 interface TmdbReleaseDateEntry {
   certification: string;
-  type: number; // 3 = theatrical, the one worth preferring when several exist
+  type: number; // 3 = theatrical
 }
 
 export interface TmdbDetail {
   id: number;
-  title?: string; // movies
-  name?: string; // tv
+  title?: string;
+  name?: string;
   poster_path?: string | null;
   backdrop_path?: string | null;
   release_date?: string;
@@ -124,8 +118,8 @@ export interface TmdbDetail {
   original_language?: string;
   overview?: string;
 
-  runtime?: number; // movies
-  episode_run_time?: number[]; // tv
+  runtime?: number;
+  episode_run_time?: number[];
   genres: { id: number; name: string }[];
   videos: { results: TmdbVideo[] };
   'watch/providers': {
@@ -136,7 +130,6 @@ export interface TmdbDetail {
   };
   credits?: { cast: TmdbCastMember[] };
   release_dates?: { results: { iso_3166_1: string; release_dates: TmdbReleaseDateEntry[] }[] };
-  // TV only (append key "content_ratings"). Flat — one rating per country.
   content_ratings?: { results: { iso_3166_1: string; rating: string }[] };
   recommendations?: { results: TmdbListItem[] };
 }
@@ -166,7 +159,6 @@ export function discover(
   return tmdb<TmdbPage>(`/discover/${media}`, params);
 }
 
-/** Genre name -> TMDB id, for the media type. Movie and TV number them differently. */
 export async function genreMap(media: 'movie' | 'tv'): Promise<Map<string, number>> {
   const res = await tmdb<{ genres: { id: number; name: string }[] }>(`/genre/${media}/list`);
   return new Map(res.genres.map((g) => [g.name, g.id]));
@@ -179,7 +171,6 @@ export function detail(media: 'movie' | 'tv', id: number): Promise<TmdbDetail> {
   });
 }
 
-/** All flatrate/free/ads providers TMDB knows about in a region — used to verify our catalog. */
 export function providersInRegion(media: 'movie' | 'tv', region: string) {
   return tmdb<{ results: { provider_id: number; provider_name: string }[] }>(
     `/watch/providers/${media}`,

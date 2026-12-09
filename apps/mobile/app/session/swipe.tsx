@@ -35,7 +35,6 @@ export default function Swipe() {
     deckProgress.value = 0;
   }, [index, deckProgress]);
 
-  // Reloading straight onto this route (or after a reset) leaves no deck to swipe.
   useEffect(() => {
     if (!session) router.replace('/home');
   }, [session, router]);
@@ -104,8 +103,7 @@ export default function Swipe() {
       </View>
 
       <View style={s.deck}>
-        {/* The next card sits underneath so the deck never looks empty mid-throw.
-            Keyed by id so React tears down the old card's WebView on advance. */}
+        {/* Keyed by id so React tears down the old card's WebView on advance. */}
         {next && (
           <SwipeCard
             key={next.id}
@@ -144,7 +142,7 @@ function WaitingForPartner() {
 
   const them = voter === 'PERSON_A' ? session.personBLabel : session.personALabel;
 
-  // Their count, not ours. Never their decisions — those stay sealed until results.
+  // Partner's progress count only; their decisions stay sealed until results.
   const theirCount = voter === 'PERSON_A' ? progress?.personB : progress?.personA;
   const total = progress?.total ?? session.queueLength;
 

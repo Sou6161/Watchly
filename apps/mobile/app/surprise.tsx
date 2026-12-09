@@ -114,8 +114,6 @@ export default function Surprise() {
               )}
             </Pressable>
 
-            {/* Poster is already claimed by "tap for trailer" above — the title
-                opens details instead. */}
             <Pressable onPress={() => router.push(`/title/${title.id}`)}>
               <Text style={s.pickTitle}>{title.title}</Text>
             </Pressable>
@@ -194,7 +192,6 @@ const s = StyleSheet.create({
 
   pickTitle: { ...type.title, fontSize: 24, color: colors.text, marginTop: spacing.lg, textAlign: 'center' },
   pickFacts: { ...type.caption, color: colors.textFaint, marginTop: spacing.xs, textAlign: 'center' },
-  // The play buttons live full-width under the pick.
   pickButtons: { marginTop: spacing.lg, alignSelf: 'stretch' },
 
   footer: { paddingVertical: spacing.md },

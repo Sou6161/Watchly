@@ -17,8 +17,8 @@ export function Skeleton({ style }: { style?: ViewStyle | ViewStyle[] }) {
   useEffect(() => {
     pulse.value = withRepeat(
       withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad) }),
-      -1, // forever
-      true, // reverse — a breathing pulse, not a sawtooth restart
+      -1,
+      true,
     );
   }, [pulse]);
 
@@ -27,7 +27,6 @@ export function Skeleton({ style }: { style?: ViewStyle | ViewStyle[] }) {
   return <Animated.View style={[s.skeleton, style, animated]} />;
 }
 
-/** The shape of a history row, while the history is loading. */
 export function HistoryRowSkeleton() {
   return (
     <View style={s.rowSkeleton}>
@@ -40,7 +39,6 @@ export function HistoryRowSkeleton() {
   );
 }
 
-/** The shape of a match card, while results load. */
 export function MatchCardSkeleton() {
   return (
     <View style={s.matchSkeleton}>
@@ -80,7 +78,6 @@ export function ErrorState({
   );
 }
 
-/** Nothing here yet — and that's fine. Empty states get personality, not apologies. */
 export function EmptyState({
   emoji,
   title,

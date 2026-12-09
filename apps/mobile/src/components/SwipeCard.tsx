@@ -26,15 +26,11 @@ const FILL = { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 } as c
 const CARD_W = SCREEN_W - spacing.lg * 2;
 const CARD_H = SCREEN_H * 0.68;
 
-/** How far a card must travel before release commits the swipe. */
 const SWIPE_THRESHOLD = SCREEN_W * 0.28;
-/** ...or how fast it must be moving. A quick flick shouldn't need the distance. */
 const VELOCITY_THRESHOLD = 700;
 
-/** Spring config tuned for a card with weight — settles fast, no wobble. */
 const SPRING = { damping: 18, stiffness: 180, mass: 0.9 } as const;
 
-/** Resting scale/offset of the card behind the top one — what makes it a deck. */
 const BACK_SCALE = 0.93;
 const BACK_OFFSET_Y = 14;
 
@@ -49,7 +45,6 @@ export function SwipeCard({ title, onDecide, isTop, deckProgress }: Props) {
   const x = useSharedValue(0);
   const y = useSharedValue(0);
   const gone = useSharedValue(false);
-  /** Latches so the threshold tick fires once per crossing, not every frame. */
   const armed = useSharedValue(false);
 
   const [trailerOpen, setTrailerOpen] = useState(false);
@@ -64,7 +59,6 @@ export function SwipeCard({ title, onDecide, isTop, deckProgress }: Props) {
     setTrailerOpen(true);
   };
 
-  /** Light tap the instant the swipe crosses into committal territory. */
   const tick = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   };
@@ -83,7 +77,6 @@ export function SwipeCard({ title, onDecide, isTop, deckProgress }: Props) {
   const fly = (decision: Decision, toX: number, toY: number) => {
     'worklet';
     gone.value = true;
-    // The card behind is now the top card — snap it fully forward.
     deckProgress.value = withTiming(1, { duration: 220 });
     x.value = withTiming(toX, { duration: 220 });
     y.value = withTiming(toY, { duration: 220 }, () => {
@@ -100,7 +93,6 @@ export function SwipeCard({ title, onDecide, isTop, deckProgress }: Props) {
 
       const travel = Math.max(Math.abs(e.translationX), Math.abs(e.translationY));
 
-      // Feed the card underneath, so it rises as this one is pulled away.
       deckProgress.value = Math.min(travel / SWIPE_THRESHOLD, 1);
 
       const past = travel > SWIPE_THRESHOLD;
@@ -137,8 +129,7 @@ export function SwipeCard({ title, onDecide, isTop, deckProgress }: Props) {
 
   const tap = Gesture.Tap()
     .enabled(isTop)
-    // A swipe starts as a finger-down too. maxDistance keeps a drag that wanders
-    // a few pixels from registering as a tap and firing the trailer mid-swipe.
+    // maxDistance stops a small drag from registering as a tap mid-swipe.
     .maxDistance(12)
     .onEnd((_e, success) => {
       if (success) runOnJS(openTrailer)();
@@ -154,7 +145,6 @@ export function SwipeCard({ title, onDecide, isTop, deckProgress }: Props) {
   }));
 
   const cardStyle = useAnimatedStyle(() => {
-    // Tilt scales with horizontal travel, capped so it never looks unhinged.
     const rotate = interpolate(x.value, [-SCREEN_W, 0, SCREEN_W], [-14, 0, 14]);
     const opacity = interpolate(
       Math.max(Math.abs(x.value), Math.abs(y.value)),
@@ -171,24 +161,18 @@ export function SwipeCard({ title, onDecide, isTop, deckProgress }: Props) {
   return (
     <GestureDetector gesture={gesture}>
       <Animated.View style={[s.card, isTop ? cardStyle : backStyle]}>
-        {/* The poster IS the card. The trailer used to try to play behind it,
-            which could never work — see TrailerModal for why. Tapping opens a real
-            player instead. */}
         {title.posterUrl ? (
           <Image source={{ uri: title.posterUrl }} style={s.poster} resizeMode="cover" />
         ) : (
           <View style={[s.poster, s.posterEmpty]} />
         )}
 
-        {/* The poster: base layer, fallback, and cover. Fades out once the trailer
-            is genuinely playing, rather than the trailer fading in. */}
           {title.posterUrl ? (
             <Image source={{ uri: title.posterUrl }} style={s.poster} resizeMode="cover" />
           ) : (
             <View style={[s.poster, s.posterEmpty]} />
           )}
 
-        {/* Scrim: keeps the metadata legible over any poster or trailer frame. */}
         <LinearGradient
           colors={['transparent', 'rgba(13,4,24,0.55)', 'rgba(13,4,24,0.96)']}
           locations={[0.35, 0.65, 1]}
@@ -196,8 +180,6 @@ export function SwipeCard({ title, onDecide, isTop, deckProgress }: Props) {
           pointerEvents="none"
         />
 
-        {/* Without an affordance, tap-to-play is invisible — nobody taps a poster
-            on spec. */}
         {isTop && (
           <Animated.View
             entering={FadeIn.duration(300)}
@@ -218,7 +200,7 @@ export function SwipeCard({ title, onDecide, isTop, deckProgress }: Props) {
             {title.title}
           </Text>
           <Text style={s.facts}>{facts(title)}</Text>
-          {/* No plot synopsis, by design — it would be a spoiler. */}
+          {/* No plot synopsis by design: spoilers. */}
         </View>
         {isTop && (
           <TrailerModal
@@ -233,7 +215,6 @@ export function SwipeCard({ title, onDecide, isTop, deckProgress }: Props) {
   );
 }
 
-/** Year · runtime · genres · rating. Everything except the plot. */
 function facts(t: PublicTitle): string {
   const bits: string[] = [];
   if (t.releaseYear) bits.push(String(t.releaseYear));

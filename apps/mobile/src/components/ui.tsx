@@ -14,7 +14,6 @@ import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { bgGradient, colors, glow, radii, spacing, type } from '../theme';
 
-/** Full-screen warm gradient backdrop. Every screen sits inside one of these. */
 export function Screen({ children, style, ...rest }: ViewProps) {
   return (
     <LinearGradient colors={bgGradient} style={s.gradient}>
@@ -97,7 +96,6 @@ export const Field = forwardRef<TextInput, FieldProps>(({ label, error, ...rest 
 ));
 Field.displayName = 'Field';
 
-/** Toggleable chip — used for streaming services and region. */
 export function Chip({
   label,
   selected,
@@ -130,7 +128,6 @@ export function Chip({
   );
 }
 
-/** Form-level error (bad credentials, network down) — distinct from field errors. */
 export function FormError({ message }: { message: string }) {
   return (
     <View style={s.formError}>

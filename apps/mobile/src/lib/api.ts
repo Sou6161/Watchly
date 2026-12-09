@@ -3,7 +3,6 @@ import { clearTokens, loadTokens, saveTokens } from './tokens';
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000';
 
-/** Thrown for any non-2xx response; carries the API's structured error body. */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -48,7 +47,7 @@ async function toApiError(res: Response): Promise<ApiError> {
   try {
     body = (await res.json()) as ApiErrorBody;
   } catch {
-    // Non-JSON response (proxy error page, Render cold-start HTML, ...).
+    // Non-JSON response (proxy error page, cold-start HTML).
   }
   return new ApiError(
     res.status,
@@ -61,7 +60,6 @@ async function toApiError(res: Response): Promise<ApiError> {
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;
-  /** Skips the Authorization header and the 401-refresh dance (login/signup). */
   public?: boolean;
 }
 
@@ -80,7 +78,6 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
         ...(body !== undefined && { body: JSON.stringify(body) }),
       });
     } catch {
-      // fetch only rejects on network failure, not on HTTP errors.
       throw new ApiError(0, 'NETWORK', "Can't reach Watchly. Check your connection.");
     }
     return res;
@@ -104,14 +101,13 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
     const current = await loadTokens();
 
     if (current && current.accessToken !== tokens.accessToken) {
-      // Somebody else already refreshed. Just use what they got.
+      // Another request already refreshed; reuse its token.
       res = await send(current.accessToken);
     } else {
       let fresh: AuthTokens;
       try {
         fresh = await refreshTokens(current?.refreshToken ?? tokens.refreshToken);
       } catch {
-        // Refresh token is genuinely expired or revoked: this is a real logout.
         await clearTokens();
         onSessionExpired();
         throw new ApiError(401, 'UNAUTHORIZED', 'Your session expired. Sign in again.');

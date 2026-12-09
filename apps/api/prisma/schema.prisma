@@ -45,15 +45,12 @@ model User {
   region         String   @default("IN")
   services       String[] @default([])
 
-  // A saved recurring partner (Feature 6). Self-relation, intentionally not
-  // symmetric: A saving B does not make B save A.
+  // Saved recurring partner; one-way (A saving B doesn't make B save A).
   partnerId String?
   partner   User?   @relation("SavedPartner", fields: [partnerId], references: [id], onDelete: SetNull)
   savedBy   User[]  @relation("SavedPartner")
 
-  // Hash of the current refresh token. Storing it (rather than the raw token)
-  // means a DB leak can't be replayed against /auth/refresh, and nulling it
-  // revokes the session on logout.
+  // Hash of the refresh token, so a DB leak can't be replayed; nulled on logout.
   refreshTokenHash String?
 
   sessionsAsPersonA Session[] @relation("PersonA")
@@ -72,53 +69,33 @@ model Session {
   personAId String
   personA   User   @relation("PersonA", fields: [personAId], references: [id], onDelete: Cascade)
 
-  // Null for SAME_DEVICE (both players share person A's account) and for
-  // MULTI_DEVICE until person B joins via the code.
   personBId String?
   personB   User?   @relation("PersonB", fields: [personBId], references: [id], onDelete: SetNull)
 
-  // Display names shown on the swipe/results screens. For same-device these are
-  // the two names typed at session start; person B has no account there.
   personALabel String @default("Person A")
   personBLabel String @default("Person B")
 
   region   String
   services String[] @default([])
 
-  // Async session: person A swipes their whole deck now and leaves; person B joins
-  // by code hours or days later. Same two-account, two-side model as a live
-  // multi-device night — only the timing differs — so votes and completion are
-  // unchanged. What it DOES change: person A starts IN_PROGRESS without waiting,
-  // and the 30-minute abandonment sweep leaves it alone (a much longer TTL applies
-  // instead), because sitting idle is the entire point.
+  // Async: person A swipes now, person B joins by code later; exempt from the 30-min abandonment sweep.
   isAsync Boolean @default(false)
 
-  // Filters chosen at session start.
-  //
-  // titleType is asked FIRST and is never null: a session is for a movie or for a
-  // series, never both. Defaulted to MOVIE so the column can be added to existing
-  // rows, but the API always sets it explicitly.
+  // titleType is never null: a session is movies or series, never both.
   titleType   TitleType @default(MOVIE)
   mood        String?
   // Movies only — a series' runtime is per-episode, so capping it is meaningless.
   maxRuntime  Int?
 
-  // Ordered TMDB-backed Title ids. Frozen at creation so both people swipe the
-  // exact same titles in the exact same order.
+  // Frozen at creation so both people swipe the same titles in the same order.
   titleQueue String[] @default([])
 
   votes Vote[]
 
-  // Drives the 30-minute abandonment sweep (Feature 4).
   lastActivityAt DateTime @default(now())
   completedAt    DateTime?
 
-  // Watch-loop: the morning-after question. Null until the couple tells us how
-  // the night went; once set we never ask again. watchedTitleId is the match they
-  // actually played (a stronger taste signal than a swipe), or null for "we
-  // didn't get to it / watched something else". Kept as a plain id, not a
-  // relation — it's always one of this session's own matches, already joinable
-  // through Vote.
+  // Watch-loop answer, null until given. watchedTitleId is the match they played, or null.
   watchLoggedAt  DateTime?
   watchedTitleId String?
 
@@ -137,9 +114,7 @@ model Title {
 
   title           String
   posterUrl       String?
-  // Ranked, official-first — up to 3. A YouTube "key" per trailer/teaser found
-  // for this title; card art shows the first, the modal offers a picker for the
-  // rest when a title has more than one.
+  // Up to 3 YouTube trailer keys, official first.
   trailerYoutubeIds String[]
   genres          String[] @default([])
   releaseYear     Int?
@@ -148,33 +123,18 @@ model Title {
   overview        String?
   language        String?
 
-  // A real widescreen shot for the details screen's hero. Nullable and backfilled
-  // opportunistically like everything else here — older cached rows fall back to
-  // a blurred poster client-side until they're next refreshed.
   backdropUrl String?
 
-  // Top-billed cast, denormalized rather than related rows: [{ name, character,
-  // profileUrl }], capped at a handful. It's display-only (never joined against,
-  // never filtered on), so a JSON blob is simpler than a real Actor table and one
-  // fewer join on every detail fetch.
+  // Top-billed cast as JSON: [{ name, character, profileUrl }].
   topCast Json @default("[]")
 
-  // Age/content rating per region, same shape as watchProviders:
-  //   { "IN": "U/A 13+", "US": "PG-13" }
-  // Movies and TV certify through entirely different TMDB endpoints (release_dates
-  // vs content_ratings); this column is the one shape both normalize into.
+  // Age rating per region: { "IN": "U/A 13+", "US": "PG-13" }.
   certifications Json @default("{}")
 
-  // TMDB's "more like this", denormalized to [{ tmdbId, type, title, posterUrl }]
-  // rather than a relation — most of these referenced titles aren't in OUR catalog
-  // yet (they were never swiped on), so there's no Title row to point a foreign
-  // key at until someone actually taps one. See getOrFetchTitle in catalog.ts.
+  // Similar titles as JSON, not a relation: most aren't in our catalog yet.
   recommendations Json @default("[]")
 
-  // TMDB watch providers, keyed by region:
-  //   { "IN": { "flatrate": ["netflix", "hotstar"] }, "US": { ... } }
-  // Stored as our internal service ids, not TMDB provider ids, so the queue
-  // filter can match User.services directly.
+  // Watch providers by region, as our service ids: { "IN": { "flatrate": ["netflix"] } }.
   watchProviders Json @default("{}")
 
   popularity Float @default(0)
@@ -182,8 +142,7 @@ model Title {
 
   votes Vote[]
 
-  // TMDB ids are only unique within a media type — movie 550 and TV 550 are
-  // different shows.
+  // TMDB ids are only unique per media type.
   @@unique([tmdbId, type])
   @@index([popularity])
 }

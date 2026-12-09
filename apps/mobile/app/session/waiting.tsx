@@ -19,7 +19,6 @@ export default function Waiting() {
     connect();
   }, [connect]);
 
-  // Person B has joined — go swipe.
   useEffect(() => {
     if (partnerConnected) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -45,10 +44,7 @@ export default function Waiting() {
         <Subheading>Read out the code, or let them scan this.</Subheading>
 
         <View style={s.qrWrap}>
-          {/* A deep link into the actual join route (watchly:// is our scheme in
-              app.json), so scanning from the phone's own camera opens Watchly with
-              the code already filled. The join screen also accepts a bare 6-char
-              code, so a scan from inside the app works either way. */}
+          {/* watchly:// deep link, so a camera scan opens the join screen with the code filled. */}
           <QRCode
             value={`watchly://session/join?code=${session.code}`}
             size={168}

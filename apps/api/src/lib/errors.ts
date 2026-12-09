@@ -36,7 +36,6 @@ export class ApiError extends Error {
   }
 }
 
-/** Wraps an async handler so a rejected promise reaches the error middleware. */
 export function wrap<T extends Request>(
   handler: (req: T, res: Response, next: NextFunction) => Promise<unknown>,
 ) {

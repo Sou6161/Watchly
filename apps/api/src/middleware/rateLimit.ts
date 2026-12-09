@@ -7,11 +7,10 @@ const body: ApiErrorBody = {
 
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 20, // per IP per 15 min — generous for a human, useless for a script
+  limit: 20, // per IP per 15 min
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: body,
-  // Someone who signs in successfully isn't the attacker.
   skipSuccessfulRequests: true,
 });
 

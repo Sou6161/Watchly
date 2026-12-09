@@ -131,9 +131,7 @@ export default function Results() {
           </ScrollView>
 
           <View style={s.footer}>
-            {/* A fresh deck excludes everything just swiped, so these really are
-                new ones. Carry the mode across so separate-phone players aren't
-                dropped into a pass-the-phone session. */}
+            {/* Carry the mode across so separate-phone players aren't dropped into pass-the-phone. */}
             <Button
               label={`Swipe ${session.queueLength} more`}
               onPress={() =>
@@ -190,9 +188,7 @@ export default function Results() {
           </Animated.View>
         ))}
 
-        {/* The OTHER person, from whichever side of the session we're on. Passing
-            personBLabel unconditionally showed person B their own name — "Watch
-            with Bob again?", to Bob. */}
+        {/* The other person from whichever side we're on, not always personBLabel. */}
         <SavePartner
           partnerUserId={partnerUserId}
           partnerLabel={voter === 'PERSON_B' ? session.personALabel : session.personBLabel}
@@ -218,8 +214,8 @@ function SavePartner({
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
-  if (!partnerUserId) return null; // Same-device: nobody to save.
-  if (user?.partnerId === partnerUserId) return null; // Already saved.
+  if (!partnerUserId) return null;
+  if (user?.partnerId === partnerUserId) return null;
 
   const save = async () => {
     setSaving(true);
@@ -228,7 +224,6 @@ function SavePartner({
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setSaved(true);
     } catch {
-      // Non-fatal: this is a convenience, not the point of the screen.
     } finally {
       setSaving(false);
     }
@@ -299,10 +294,6 @@ function MatchCard({ title, region }: { title: PublicTitle; region: Region }) {
 
   return (
     <View style={s.match}>
-      {/* Poster and text sit on one row; the play buttons get the full card width
-          below, so a long service name never has to share a line with the poster.
-          The whole row opens details — neither the poster nor the title is
-          already spoken for by another gesture here. */}
       <Pressable
         onPress={() => router.push(`/title/${title.id}`)}
         style={({ pressed }) => [s.matchTop, pressed && s.cardPressed]}
@@ -401,7 +392,6 @@ const s = StyleSheet.create({
     borderColor: colors.border,
     padding: spacing.md,
     marginBottom: spacing.md,
-    // Keeps the poster's square corners inside the card's rounded ones.
     overflow: 'hidden',
     shadowColor: colors.red,
     shadowOpacity: 0.15,

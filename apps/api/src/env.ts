@@ -16,7 +16,6 @@ const schema = z.object({
 
   SIGNUP_TIME_FLOOR_MS: z.coerce.number().default(1800),
 
-  // Used from Feature 2 onward; optional so Feature 1 boots without it.
   TMDB_API_KEY: z.string().optional(),
 
 });

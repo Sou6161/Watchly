@@ -6,9 +6,9 @@ import { buildQueue, type QueueFilters } from '../src/lib/queue.js';
 
 describe('title queue', () => {
   it('only returns titles streaming on a service the user has, in their region', async () => {
-    const a = await signUp('a@example.com', 'A'); // IN, netflix + hotstar
+    const a = await signUp('a@example.com', 'A');
 
-    await seedTitles(5); // IN/netflix — should appear
+    await seedTitles(5);
     await prisma.title.create({
       data: {
         tmdbId: 9001,
@@ -16,7 +16,7 @@ describe('title queue', () => {
         title: 'Disney Only (US)',
         trailerYoutubeIds: ['x'],
         genres: ['Comedy'],
-        popularity: 999, // deliberately the most popular — must STILL be excluded
+        popularity: 999,
         watchProviders: { US: { flatrate: ['disneyplus'] } },
       },
     });
@@ -71,7 +71,6 @@ describe('title queue', () => {
     expect(res.body.titles).toHaveLength(2);
   });
 
-  /** Spec: don't show titles the user swiped on in the last 30 days. */
   it('excludes titles the user swiped recently, and re-includes them after 30 days', async () => {
     const a = await signUp('a@example.com', 'A');
     const titles = await seedTitles(3);
@@ -100,7 +99,6 @@ describe('title queue', () => {
     expect(fresh.body.titles.map((t: { id: string }) => t.id)).not.toContain(titles[0]!.id);
     expect(fresh.body.titles).toHaveLength(2);
 
-    // Age the vote past the window — it should come back.
     await prisma.vote.updateMany({
       where: { titleId: titles[0]!.id },
       data: { createdAt: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000) },
@@ -117,7 +115,7 @@ describe('title queue', () => {
     await seedTitles(2, { rating: null });
 
     const res = await request(app)
-      .get('/api/titles/queue?rating=great') // 7.5+
+      .get('/api/titles/queue?rating=great')
       .set(auth(a.accessToken))
       .expect(200);
 
@@ -133,7 +131,7 @@ describe('title queue', () => {
     await seedTitles(2, { releaseYear: null });
 
     const res = await request(app)
-      .get('/api/titles/queue?era=recent') // last 5 years
+      .get('/api/titles/queue?era=recent')
       .set(auth(a.accessToken))
       .expect(200);
 
@@ -165,12 +163,10 @@ describe('title queue', () => {
 
     expect(res.body.title).toBeDefined();
     expect(res.body.title.id).toBeTruthy();
-    // Never leaks the plot synopsis onto a pick, same as every other card.
     expect(res.body.title.overview).toBeUndefined();
   });
 
   it('adaptive taste biases the shuffle toward loved genres, without excluding others', async () => {
-    // Equal popularity on both piles, so any difference is the taste weight alone.
     await seedTitles(10, { genres: ['Comedy'], popularity: 50 });
     await seedTitles(10, { genres: ['Horror'], popularity: 50 });
 
@@ -205,7 +201,7 @@ describe('title queue', () => {
     expect(plainAvg).toBeGreaterThan(3);
     expect(plainAvg).toBeLessThan(7);
     expect(biasedAvg).toBeGreaterThan(plainAvg + 1);
-    expect(biasedAvg).toBeLessThan(10); // never the WHOLE deck — variety survives
+    expect(biasedAvg).toBeLessThan(10);
   });
 
   it('the details endpoint includes the overview; the card endpoint never does', async () => {

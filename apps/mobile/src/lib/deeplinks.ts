@@ -20,7 +20,6 @@ export async function openInService(serviceId: string, titleName: string): Promi
     // canOpenURL throws rather than returning false on some Android configs.
   }
 
-  // App isn't installed (or won't admit it) — fall back to the web.
   const web = `https://www.google.com/search?q=${encodeURIComponent(
     `${titleName} ${service.label} watch`,
   )}`;

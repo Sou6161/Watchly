@@ -22,7 +22,6 @@ export default function Signup() {
     setFields({});
     try {
       await signup({ email: email.trim(), password, displayName: displayName.trim() });
-      // useProtectedRoute sends a brand-new user straight to /onboarding.
     } catch (e) {
       if (e instanceof ApiError) {
         setError(e.message);

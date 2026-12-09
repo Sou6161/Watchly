@@ -66,9 +66,7 @@ describe('movie / series separation', () => {
 
   it('ignores a runtime cap on a TV session rather than filtering by episode length', async () => {
     const a = await signUp('a@example.com', 'A');
-    // A long-running series whose EPISODES are short.
     await seedTitles(4, { type: 'TV', runtime: 42 });
-    // And one whose episodes are long — both are valid "start a series" answers.
     await seedTitles(4, { type: 'TV', runtime: 200 });
 
     const res = await request(app)
@@ -77,7 +75,6 @@ describe('movie / series separation', () => {
       .send({ mode: 'SAME_DEVICE', titleType: 'TV', maxRuntime: 100 })
       .expect(201);
 
-    // All 8 — the cap was correctly ignored, not applied to episode length.
     expect(res.body.titles).toHaveLength(8);
     expect(res.body.session.maxRuntime).toBeNull();
   });

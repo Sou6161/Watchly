@@ -60,7 +60,6 @@ export function TrailerModal({ visible, videoIds, title, onClose }: Props) {
   }, []);
 
   const openInYouTube = () => {
-    // The app if it's installed, the website if not.
     Linking.openURL(`vnd.youtube://${videoId}`).catch(() =>
       Linking.openURL(`https://www.youtube.com/watch?v=${videoId}`).catch(() => {}),
     );
@@ -110,11 +109,7 @@ export function TrailerModal({ visible, videoIds, title, onClose }: Props) {
                   initialPlayerParams={{ controls: true, modestbranding: true, rel: false }}
                   forceAndroidAutoplay
                   onReady={() => setReady(true)}
-                  // onReady fires once per player instance, not once per video —
-                  // switching trailers reloads the video inside the SAME player,
-                  // so onReady never fires again and the spinner was stuck forever
-                  // over an already-playing video. Any real state change (playing,
-                  // paused, buffering) is equally good proof the video is live.
+                  // onReady fires once per player, not per video, so any state change means it's live.
                   onChangeState={(state: string) => {
                     if (state !== 'unstarted') setReady(true);
                   }}
@@ -170,12 +165,10 @@ export function TrailerModal({ visible, videoIds, title, onClose }: Props) {
   );
 }
 
-// 16:9, sized to sit comfortably on a phone in portrait.
 const PORTRAIT_W = 340;
 
 const s = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(13,4,24,0.94)', justifyContent: 'center' },
-  // Tapping anywhere off the player closes it.
   dismissArea: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
 
   stage: { alignItems: 'center', paddingHorizontal: spacing.lg, gap: spacing.md },

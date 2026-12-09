@@ -10,8 +10,7 @@ describe('auth', () => {
       .expect(201);
 
     expect(res.body.user.email).toBe('sou@example.com');
-    expect(res.body.user.onboarded).toBe(false); // no services yet
-    // The hash must never reach the wire.
+    expect(res.body.user.onboarded).toBe(false);
     expect(JSON.stringify(res.body)).not.toContain('hashedPassword');
     expect(JSON.stringify(res.body)).not.toContain('refreshTokenHash');
   });
@@ -51,13 +50,11 @@ describe('auth', () => {
 
     expect(first.body.refreshToken).not.toBe(user.refreshToken);
 
-    // The superseded token must be dead.
     await request(app)
       .post('/api/auth/refresh')
       .send({ refreshToken: user.refreshToken })
       .expect(401);
 
-    // The new one must live.
     await request(app)
       .post('/api/auth/refresh')
       .send({ refreshToken: first.body.refreshToken })

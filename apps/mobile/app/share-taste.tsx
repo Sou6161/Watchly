@@ -40,7 +40,6 @@ export default function ShareTaste() {
     setSharing(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     try {
-      // Capture the branded card view to a PNG, then hand it to the OS share sheet.
       const uri = await captureRef(cardRef, { format: 'png', quality: 1 });
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(uri, {
@@ -49,7 +48,6 @@ export default function ShareTaste() {
         });
       }
     } catch {
-      // A cancelled or failed share is a no-op — nothing to recover.
     } finally {
       setSharing(false);
     }
@@ -77,8 +75,7 @@ export default function ShareTaste() {
           </Text>
         ) : (
           <>
-            {/* collapsable=false keeps the view in the native tree so it can be
-                captured; without it Android may flatten it away. */}
+            {/* collapsable=false keeps the view in the native tree so Android can capture it. */}
             <View ref={cardRef} collapsable={false} style={s.cardShadow}>
               <LinearGradient colors={bgGradient} style={s.card}>
                 <Text style={s.brand}>Watchly</Text>
@@ -120,7 +117,6 @@ export default function ShareTaste() {
   );
 }
 
-/** We don't carry a single partner name (nights have different guests), so keep it warm and generic. */
 function partnerName(_profile: TasteProfile): string {
   return 'my person';
 }

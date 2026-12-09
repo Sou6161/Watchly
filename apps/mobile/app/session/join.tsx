@@ -11,7 +11,6 @@ const CODE_LENGTH = 6;
 
 export default function Join() {
   const router = useRouter();
-  // Prefilled when arriving via a scanned watchly://session/join?code=XXXXXX link.
   const { code: prefill } = useLocalSearchParams<{ code?: string }>();
 
   const join = useSessionStore((s) => s.join);
@@ -29,14 +28,13 @@ export default function Join() {
   const submit = async (value: string) => {
     const id = await join(value);
     if (!id) {
-      handled.current = false; // Let them try again.
+      handled.current = false;
       return;
     }
     await connect();
     router.replace('/session/swipe');
   };
 
-  // Arriving with a full code from a deep link: just go.
   useEffect(() => {
     if (prefill && prefill.length === CODE_LENGTH && !handled.current) {
       handled.current = true;
@@ -109,11 +107,7 @@ export default function Join() {
             ))}
           </View>
 
-          {/* The real input is invisible but sized to cover the whole row — the
-              boxes above are just a prettier rendering of it. A 1x1 hidden input
-              looked right but some Android keyboards refuse to open for a
-              focused view that small/invisible; a real-sized overlay doesn't
-              have that problem. */}
+          {/* Invisible full-size input: some Android keyboards won't open for a tiny hidden one. */}
           <TextInput
             ref={inputRef}
             value={code}
@@ -169,8 +163,6 @@ const s = StyleSheet.create({
   },
   charBoxActive: { borderColor: colors.red },
   char: { ...type.title, color: colors.gold },
-  // Fills codeWrap exactly (codeRow, a normal in-flow sibling, establishes that
-  // size) — invisible, but a real tappable/focusable area, not a 1x1 dot.
   hiddenInput: { ...StyleSheet.absoluteFillObject, opacity: 0 },
 
   scanLink: { alignSelf: 'center', marginTop: spacing.xl, padding: spacing.sm },

@@ -40,8 +40,6 @@ export default function NewSession() {
   const [era, setEra] = useState<string>('any');
   const [rating, setRating] = useState<string>('any');
   const [language, setLanguage] = useState<string>('any');
-  // Carried over from a "Swipe N more" tap so the button's promise is kept;
-  // anything not an offered size falls back to the default.
   const [deckSize, setDeckSize] = useState<number>(() => {
     const n = Number(deckSizeParam);
     return (DECK_SIZES as readonly number[]).includes(n) ? n : SESSION_QUEUE_SIZE;
@@ -69,7 +67,7 @@ export default function NewSession() {
       }),
     });
 
-    if (!created) return; // Store holds the error; FormError renders it.
+    if (!created) return;
 
     track.sessionStarted({
       mode: sameDevice ? 'SAME_DEVICE' : 'MULTI_DEVICE',
@@ -166,8 +164,6 @@ export default function NewSession() {
           </>
         )}
 
-        {/* Asked first, and deliberately bigger than the other filters: it decides
-            what kind of night this is, and everything below depends on it. */}
         <Text style={s.sectionLabel}>Tonight you want…</Text>
         <View style={s.kindRow}>
           {WATCH_KINDS.map((k) => (
@@ -199,15 +195,12 @@ export default function NewSession() {
               key={m.id}
               label={`${m.emoji}  ${m.label}`}
               selected={mood === m.id}
-              // Tapping the selected mood clears it — "surprise us" is a valid answer.
               onPress={() => setMood((prev) => (prev === m.id ? null : m.id))}
             />
           ))}
         </View>
 
-        {/* Movies only. TMDB reports a series' runtime PER EPISODE, so "under 100
-            min" would happily return a 62-episode show — the opposite of what
-            someone with 90 minutes tonight is asking for. */}
+        {/* Movies only: TMDB reports series runtime per episode. */}
         {kind === 'MOVIE' && (
           <>
             <Text style={s.sectionLabel}>How long have you got?</Text>
@@ -255,8 +248,6 @@ export default function NewSession() {
           ))}
         </View>
 
-        {/* Fifteen is the default and the number the app is built around; the
-            others are here for the nights that want a quick round or a long one. */}
         <Text style={s.sectionLabel}>How many {kind === 'TV' ? 'series' : 'movies'}?</Text>
         <View style={s.row}>
           {DECK_SIZES.map((n) => (
